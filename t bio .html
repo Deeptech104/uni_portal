@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>University — Dept → Year → Semester → Subjects → Teacher Bio</title>
+  <style>
+    body { font-family: Arial, sans-serif; background:#eef6ff; margin:0; padding:30px; color:#073047; }
+    .container { max-width: 1000px; margin: 0 auto; }
+
+    h1 { color:#0c3b59; text-align:center; margin-bottom:18px; }
+    .card {
+      background:#fff; border-radius:12px; padding:20px; margin-bottom:18px;
+      box-shadow: 0 6px 20px rgba(6,24,44,0.08);
+    }
+
+    label { display:block; font-weight:700; margin:12px 0 6px; color:#073047; }
+    select, input[type="text"] {
+      width:100%; padding:12px 14px; border:1px solid #cfe7ff; border-radius:10px;
+      background:#f7fbff; font-size:15px; color:#073047;
+      box-sizing:border-box;
+    }
+
+    /* Subjects list */
+    .subjects-box { display:flex; flex-wrap:wrap; gap:12px; margin-top:12px; }
+    .subject-item {
+      background:#f0fbff; border:1px solid #cbeeff; padding:10px 14px; border-radius:10px;
+      cursor:pointer; box-shadow:0 4px 12px rgba(6,24,44,0.04); min-width:160px;
+      transition: transform .12s ease, box-shadow .12s ease;
+    }
+    .subject-item:hover { transform:translateY(-4px); box-shadow:0 10px 30px rgba(6,24,44,0.08); }
+    .subject-item.active { background:#dff6ff; border-color:#8fe7ff; }
+
+    /* Teacher detail */
+    .teacher-card { display:flex; gap:18px; align-items:flex-start; margin-top:14px; }
+    .teacher-photo {
+      width:120px; height:120px; border-radius:10px; background:linear-gradient(135deg,#9dd7ff,#6fbfff);
+      display:flex; align-items:center; justify-content:center; font-weight:700; color:#05354a;
+      font-size:18px; box-shadow:0 6px 18px rgba(6,24,44,0.08);
+    }
+    .teacher-info h3 { margin:0 0 6px; color:#03384d; }
+    .teacher-info p { margin:6px 0; color:#234b5c; line-height:1.45; }
+    .meta-list { margin:8px 0 0; padding-left:18px; }
+    .small { font-size:13px; color:#416a75; }
+
+    /* layout for two columns */
+    .row { display:flex; gap:18px; align-items:flex-start; }
+    .col { flex:1; min-width:260px; }
+
+    @media (max-width:880px){
+      .row { flex-direction:column; }
+      .teacher-card { flex-direction:column; align-items:center; text-align:center; }
+      .teacher-photo { margin-bottom:8px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>University — Department Explorer & Teacher Bios</h1>
+
+    <div class="card">
+      <div class="row">
+        <div class="col">
+          <label for="deptSelect">Select Department</label>
+          <select id="deptSelect" onchange="onDeptChange()">
+            <option value="">-- Select Department --</option>
+          </select>
+        </div>
+
+        <div class="col">
+          <label for="yearSelect">Select Year</label>
+          <select id="yearSelect" onchange="onYearChange()" disabled>
+            <option value="">-- Select Year --</option>
+          </select>
+        </div>
+
+        <div class="col">
+          <label for="semSelect">Select Semester</label>
+          <select id="semSelect" onchange="onSemChange()" disabled>
+            <option value="">-- Select Semester --</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="subjectsSection" style="display:none; margin-top:18px;">
+        <label>Subjects (click a subject to view teacher)</label>
+        <div id="subjectsBox" class="subjects-box"></div>
+      </div>
+    </div>
+
+    <div id="teacherCardWrap" class="card" style="display:none;">
+      <div id="teacherCard"></div>
+    </div>
+  </div>
+
+<script>
+/* -----------------------------
+   DATA: departments -> years -> semesters -> subjects
+   Each subject maps to a teacher id (teacherRecords)
+   ----------------------------- */
+
+const data = [
+  {
+    id: "cs",
+    name: "Computer Science",
+    years: {
+      "1st Year": {
+        "Semester 1": ["Programming Basics", "Calculus I"],
+        "Semester 2": ["Intro to Computing", "English for Engineers"]
+      },
+      "2nd Year": {
+        "Semester 1": ["OOP Fundamentals", "Discrete Math"],
+        "Semester 2": ["Data Structures", "Database Systems"]
+      },
+      "3rd Year": {
+        "Semester 1": ["Algorithms", "Operating Systems"],
+        "Semester 2": ["Computer Networks", "Software Engineering"]
+      },
+      "4th Year": {
+        "Semester 1": ["AI Basics", "Parallel Computing"],
+        "Semester 2": ["Machine Learning", "Final Year Project"]
+      }
+    }
+  },
+
+  {
+    id: "ai",
+    name: "Artificial Intelligence",
+    years: {
+      "1st Year": {
+        "Semester 1": ["Intro to AI", "Math for AI"],
+        "Semester 2": ["Python for AI", "ICT Basics"]
+      },
+      "2nd Year": {
+        "Semester 1": ["Machine Learning I", "Probability"],
+        "Semester 2": ["Neural Networks I", "Statistics"]
+      },
+      "3rd Year": {
+        "Semester 1": ["Deep Learning", "AI Ethics"],
+        "Semester 2": ["NLP", "AI Project I"]
+      }
+    }
+  },
+
+  {
+    id: "ds",
+    name: "Data Science",
+    years: {
+      "1st Year": {
+        "Semester 1": ["Intro to DS", "Statistics I"],
+        "Semester 2": ["Python Basics", "Data Visualization I"]
+      },
+      "2nd Year": {
+        "Semester 1": ["Data Mining", "SQL"],
+        "Semester 2": ["Data Analysis", "Probability"]
+      },
+      "3rd Year": {
+        "Semester 1": ["Big Data", "Machine Learning for DS"],
+        "Semester 2": ["Deep Learning for DS", "Project Work"]
+      }
+    }
+  },
+
+  {
+    id: "eng",
+    name: "English",
+    years: {
+      "1st Year": {
+        "Semester 1": ["Functional English", "Writing Skills"],
+        "Semester 2": ["Communication Skills", "Basic Literature"]
+      },
+      "2nd Year": {
+        "Semester 1": ["Poetry", "Composition"],
+        "Semester 2": ["Drama", "Advanced Literature"]
+      }
+    }
+  },
+
+  {
+    id: "urdu",
+    name: "Urdu",
+    years: {
+      "1st Year": {
+        "Semester 1": ["Urdu Grammar", "Intro to Prose"],
+        "Semester 2": ["Nazm", "Essay Writing"]
+      },
+      "2nd Year": {
+        "Semester 1": ["Ghazal", "Classical Prose"],
+        "Semester 2": ["Modern Urdu", "Research Writing"]
+      }
+    }
+  }
+];
+
+/* Teacher records: each subject links to teacher by subject name -> teacher id mapping below.
+   For simplicity we map subject strings to teacher objects.
+*/
+const teacherRecords = {
+  // Computer Science teachers
+  "Programming Basics": {
+    id: "t_ali",
+    name: "Dr. Ali Ahmed",
+    intro: "Senior Lecturer focusing on programming fundamentals and software design.",
+    experience: "10 years in teaching & software development",
+    expertise: ["Algorithms", "Software Engineering", "C/C++, Java"],
+    expertSubjects: ["Programming Basics", "Data Structures"],
+    email: "ali.ahmed@university.edu.pk",
+    phone: "+92-300-1112223"
+  },
+
+  "Calculus I": {
+    id: "t_farhan",
+    name: "Dr. Farhan Hussain",
+    intro: "Mathematics lecturer with emphasis on calculus and discrete mathematics.",
+    experience: "8 years teaching mathematics for engineering students",
+    expertise: ["Calculus", "Linear Algebra", "Discrete Math"],
+    expertSubjects: ["Calculus I", "Discrete Math"],
+    email: "farhan.hussain@university.edu.pk",
+    phone: "+92-300-4445566"
+  },
+
+  "Intro to Computing": {
+    id: "t_ali",
+    name: "Dr. Ali Ahmed",
+    intro: "Senior Lecturer focusing on programming fundamentals and software design.",
+    experience: "10 years in teaching & software development",
+    expertise: ["Algorithms", "Software Engineering", "C/C++, Java"],
+    expertSubjects: ["Intro to Computing", "Programming Basics"],
+    email: "ali.ahmed@university.edu.pk",
+    phone: "+92-300-1112223"
+  },
+
+  "English for Engineers": {
+    id: "t_ayesha",
+    name: "Ms. Ayesha Khan",
+    intro: "English lecturer specialized in communication skills for technical students.",
+    experience: "7 years in teaching technical communication",
+    expertise: ["Technical Writing", "Presentation Skills", "Grammar"],
+    expertSubjects: ["English for Engineers", "Functional English"],
+    email: "ayesha.khan@university.edu.pk",
+    phone: "+92-300-7778899"
+  },
+
+  "OOP Fundamentals": {
+    id: "t_ali2",
+    name: "Mr. Ali Raza",
+    intro: "Software engineer turned lecturer; focuses on object oriented design.",
+    experience: "6 years industry + teaching experience",
+    expertise: ["OOP", "Design Patterns", "Java"],
+    expertSubjects: ["OOP Fundamentals", "Software Engineering"],
+    email: "ali.raza@university.edu.pk",
+    phone: "+92-300-2223334"
+  },
+
+  "Discrete Math": {
+    id: "t_farhan",
+    name: "Dr. Farhan Hussain",
+    intro: "Mathematics lecturer with emphasis on calculus and discrete mathematics.",
+    experience: "8 years teaching mathematics for engineering students",
+    expertise: ["Calculus", "Linear Algebra", "Discrete Math"],
+    expertSubjects: ["Discrete Math", "Calculus I"],
+    email: "farhan.hussain@university.edu.pk",
+    phone: "+92-300-4445566"
+  },
+
+  "Data Structures": {
+    id: "t_ali",
+    name: "Dr. Ali Ahmed",
+    intro: "Senior Lecturer focusing on programming fundamentals and software design.",
+    experience: "10 years in teaching & software development",
+    expertise: ["Algorithms", "Data Structures", "C/C++"],
+    expertSubjects: ["Data Structures", "Algorithms"],
+    email: "ali.ahmed@university.edu.pk",
+    phone: "+92-300-1112223"
+  },
+
+  "Database Systems": {
+    id: "t_sadia",
+    name: "Ms. Sadia Mir",
+    intro: "Database specialist with strong practical experience on SQL & NoSQL.",
+    experience: "9 years in database development and teaching",
+    expertise: ["SQL", "Database Design", "NoSQL"],
+    expertSubjects: ["Database Systems", "DBMS"],
+    email: "sadia.mir@university.edu.pk",
+    phone: "+92-300-3334455"
+  },
+
+  "Algorithms": {
+    id: "t_ali",
+    name: "Dr. Ali Ahmed",
+    intro: "Senior Lecturer focusing on programming fundamentals and software design.",
+    experience: "10 years in teaching & software development",
+    expertise: ["Algorithms", "Optimization"],
+    expertSubjects: ["Algorithms", "Data Structures"],
+    email: "ali.ahmed@university.edu.pk",
+    phone: "+92-300-1112223"
+  },
+
+  "Operating Systems": {
+    id: "t_zeeshan",
+    name: "Mr. Zeeshan Qureshi",
+    intro: "System engineer and lecturer specializing in OS and low level programming.",
+    experience: "7 years in system design and teaching",
+    expertise: ["Operating Systems", "C Programming", "Concurrency"],
+    expertSubjects: ["Operating Systems", "Parallel Computing"],
+    email: "zeeshan.qureshi@university.edu.pk",
+    phone: "+92-300-5556677"
+  },
+
+  "Computer Networks": {
+    id: "t_zeeshan",
+    name: "Mr. Zeeshan Qureshi",
+    intro: "System engineer and lecturer specializing in OS and low level programming.",
+    experience: "7 years in system design and teaching",
+    expertise: ["Networks", "Routing", "Security"],
+    expertSubjects: ["Computer Networks", "Network Security"],
+    email: "zeeshan.qureshi@university.edu.pk",
+    phone: "+92-300-5556677"
+  },
+
+  "Software Engineering": {
+    id: "t_ali2",
+    name: "Mr. Ali Raza",
+    intro: "Software engineer turned lecturer; focuses on object oriented design.",
+    experience: "6 years industry + teaching experience",
+    expertise: ["OOP", "Design Patterns", "Software Architecture"],
+    expertSubjects: ["Software Engineering", "OOP Fundamentals"],
+    email: "ali.raza@university.edu.pk",
+    phone: "+92-300-2223334"
+  },
+
+  "AI Basics": {
+    id: "t_hamza",
+    name: "Dr. Hamza Shakeel",
+    intro: "AI researcher and lecturer working on ML and DL models.",
+    experience: "8 years research & teaching",
+    expertise: ["ML", "Deep Learning", "Python"],
+    expertSubjects: ["AI Basics", "Machine Learning"],
+    email: "hamza.shakeel@university.edu.pk",
+    phone: "+92-300-8889911"
+  },
+
+  "Parallel Computing": {
+    id: "t_zeeshan",
+    name: "Mr. Zeeshan Qureshi",
+    intro: "System engineer and lecturer specializing in OS and low level programming.",
+    experience: "7 years in system design and teaching",
+    expertise: ["Parallel Systems", "C/C++", "Performance"],
+    expertSubjects: ["Parallel Computing", "Operating Systems"],
+    email: "zeeshan.qureshi@university.edu.pk",
+    phone: "+92-300-5556677"
+  },
+
+  "Machine Learning": {
+    id: "t_hamza",
+    name: "Dr. Hamza Shakeel",
+    intro: "AI researcher and lecturer working on ML and DL models.",
+    experience: "8 years research & teaching",
+    expertise: ["ML", "Deep Learning", "Python"],
+    expertSubjects: ["Machine Learning", "AI Basics"],
+    email: "hamza.shakeel@university.edu.pk",
+    phone: "+92-300-8889911"
+  },
+
+  "Final Year Project": {
+    id: "t_ali2",
+    name: "Mr. Ali Raza",
+    intro: "Software engineer turned lecturer; supervises final year projects.",
+    experience: "6 years industry + teaching experience",
+    expertise: ["Project Supervision", "Software Architecture"],
+    expertSubjects: ["Final Year Project"],
+    email: "ali.raza@university.edu.pk",
+    phone: "+92-300-2223334"
+  },
+
+  // AI mapping
+  "Intro to AI": {
+    id: "t_hamza",
+    name: "Dr. Hamza Shakeel",
+    intro: "AI researcher and lecturer working on ML and DL models.",
+    experience: "8 years research & teaching",
+    expertise: ["ML", "Deep Learning"],
+    expertSubjects: ["Intro to AI", "Machine Learning"],
+    email: "hamza.shakeel@university.edu.pk",
+    phone: "+92-300-8889911"
+  },
+  "Math for AI": {
+    id: "t_farhan",
+    name: "Dr. Farhan Hussain",
+    intro: "Mathematics lecturer specialized in calculus and applied math.",
+    experience: "8 years",
+    expertise: ["Calculus", "Math for AI"],
+    expertSubjects: ["Math for AI", "Calculus I"],
+    email: "farhan.hussain@university.edu.pk",
+    phone: "+92-300-4445566"
+  },
+  "Python for AI": {
+    id: "t_ali",
+    name: "Dr. Ali Ahmed",
+    intro: "Senior Lecturer focusing on programming fundamentals and software design.",
+    experience: "10 years",
+    expertise: ["Python", "Algorithms"],
+    expertSubjects: ["Python for AI", "Intro to Computing"],
+    email: "ali.ahmed@university.edu.pk",
+    phone: "+92-300-1112223"
+  },
+  "ML Basics": {
+    id: "t_hamza",
+    name: "Dr. Hamza Shakeel",
+    intro: "AI researcher and lecturer working on ML and DL models.",
+    experience: "8 years",
+    expertise: ["ML", "Deep Learning"],
+    expertSubjects: ["Machine Learning", "ML Basics"],
+    email: "hamza.shakeel@university.edu.pk",
+    phone: "+92-300-8889911"
+  },
+  "Neural Networks I": {
+    id: "t_hamza",
+    name: "Dr. Hamza Shakeel",
+    intro: "AI researcher and lecturer working on ML and DL models.",
+    experience: "8 years",
+    expertise: ["ML", "Neural Networks"],
+    expertSubjects: ["Neural Networks I", "Deep Learning"],
+    email: "hamza.shakeel@university.edu.pk",
+    phone: "+92-300-8889911"
+  },
+
+  // Data Science mapping
+  "Intro to DS": {
+    id: "t_usman",
+    name: "Mr. Usman Tariq",
+    intro: "Data scientist and instructor with industry experience.",
+    experience: "6 years",
+    expertise: ["Pandas", "Data Analysis", "Visualization"],
+    expertSubjects: ["Intro to DS", "Data Analysis"],
+    email: "usman.tariq@university.edu.pk",
+    phone: "+92-300-6667788"
+  },
+  "Statistics I": {
+    id: "t_farhan",
+    name: "Dr. Farhan Hussain",
+    intro: "Mathematics lecturer specialized in calculus and applied math.",
+    experience: "8 years",
+    expertise: ["Statistics", "Calculus"],
+    expertSubjects: ["Statistics I", "Math for AI"],
+    email: "farhan.hussain@university.edu.pk",
+    phone: "+92-300-4445566"
+  },
+  "Python Basics": {
+    id: "t_ali",
+    name: "Dr. Ali Ahmed",
+    intro: "Senior Lecturer focusing on programming fundamentals and software design.",
+    experience: "10 years",
+    expertise: ["Python", "Algorithms"],
+    expertSubjects: ["Python Basics", "Programming Basics"],
+    email: "ali.ahmed@university.edu.pk",
+    phone: "+92-300-1112223"
+  },
+
+  // English/Urdu mapping
+  "Functional English": {
+    id: "t_ayesha",
+    name: "Ms. Ayesha Khan",
+    intro: "English lecturer specialized in communication skills for technical students.",
+    experience: "7 years",
+    expertise: ["Technical Writing", "Communication"],
+    expertSubjects: ["Functional English", "English for Engineers"],
+    email: "ayesha.khan@university.edu.pk",
+    phone: "+92-300-7778899"
+  },
+
+  "Poetry": {
+    id: "t_zainab",
+    name: "Ms. Zainab Farooq",
+    intro: "Urdu lecturer & poet focusing on classical and modern poetry.",
+    experience: "9 years",
+    expertise: ["Urdu Literature", "Poetry"],
+    expertSubjects: ["Poetry", "Modern Urdu"],
+    email: "zainab.farooq@university.edu.pk",
+    phone: "+92-300-9990011"
+  }
+}; // end teacherRecords
+
+/* --------------------------------------------------
+   UI elements
+-------------------------------------------------- */
+const deptSelect = document.getElementById("deptSelect");
+const yearSelect = document.getElementById("yearSelect");
+const semSelect = document.getElementById("semSelect");
+const subjectsBox = document.getElementById("subjectsBox");
+const subjectsSection = document.getElementById("subjectsSection");
+const teacherCardWrap = document.getElementById("teacherCardWrap");
+const teacherCard = document.getElementById("teacherCard");
+
+/* --------------------------------------------------
+   Initialize departments dropdown
+-------------------------------------------------- */
+function init() {
+  data.forEach(d => {
+    const opt = document.createElement("option");
+    opt.value = d.id;
+    opt.textContent = d.name;
+    deptSelect.appendChild(opt);
+  });
+  // hide teacher card initially
+  teacherCardWrap.style.display = "none";
+}
+init();
+
+/* --------------------------------------------------
+   When department selected: populate years
+-------------------------------------------------- */
+function onDeptChange() {
+  const deptId = deptSelect.value;
+  yearSelect.innerHTML = `<option value="">-- Select Year --</option>`;
+  semSelect.innerHTML = `<option value="">-- Select Semester --</option>`;
+  semSelect.disabled = true;
+  subjectsSection.style.display = "none";
+  teacherCardWrap.style.display = "none";
+
+  if (!deptId) {
+    yearSelect.disabled = true;
+    return;
+  }
+
+  const dept = data.find(d => d.id === deptId);
+  const years = Object.keys(dept.years || {});
+  years.forEach(y => {
+    const o = document.createElement("option");
+    o.value = y;
+    o.textContent = y;
+    yearSelect.appendChild(o);
+  });
+  yearSelect.disabled = false;
+}
+
+/* --------------------------------------------------
+   When year selected: populate semesters (keys of dept.years[year])
+-------------------------------------------------- */
+function onYearChange() {
+  const deptId = deptSelect.value;
+  const year = yearSelect.value;
+  semSelect.innerHTML = `<option value="">-- Select Semester --</option>`;
+  subjectsSection.style.display = "none";
+  teacherCardWrap.style.display = "none";
+
+  if (!deptId || !year) {
+    semSelect.disabled = true;
+    return;
+  }
+
+  const dept = data.find(d => d.id === deptId);
+  const sems = Object.keys(dept.years[year] || {});
+  sems.forEach(s => {
+    const o = document.createElement("option");
+    o.value = s;
+    o.textContent = s;
+    semSelect.appendChild(o);
+  });
+  semSelect.disabled = false;
+}
+
+/* --------------------------------------------------
+   When semester selected: show subjects for that selection automatically
+-------------------------------------------------- */
+function onSemChange() {
+  const deptId = deptSelect.value;
+  const year = yearSelect.value;
+  const sem = semSelect.value;
+  teacherCardWrap.style.display = "none";
+
+  if (!deptId || !year || !sem) {
+    subjectsSection.style.display = "none";
+    subjectsBox.innerHTML = "";
+    return;
+  }
+
+  const dept = data.find(d => d.id === deptId);
+  const subjects = (dept.years[year] && dept.years[year][sem]) || [];
+
+  // render subjects as clickable cards (no dropdown)
+  subjectsBox.innerHTML = "";
+  subjects.forEach(sub => {
+    const div = document.createElement("div");
+    div.className = "subject-item";
+    div.textContent = sub;
+    div.onclick = () => onSubjectClick(sub, div);
+    subjectsBox.appendChild(div);
+  });
+  subjectsSection.style.display = subjects.length ? "block" : "none";
+}
+
+/* --------------------------------------------------
+   Subject clicked => show teacher details (if available)
+   If teacherRecords doesn't have the subject, show "No teacher assigned"
+-------------------------------------------------- */
+let lastActiveElem = null;
+function onSubjectClick(subjectName, elem) {
+  // visual active
+  if (lastActiveElem) lastActiveElem.classList.remove("active");
+  elem.classList.add("active");
+  lastActiveElem = elem;
+
+  const t = teacherRecords[subjectName];
+  teacherCardWrap.style.display = "block";
+  if (!t) {
+    teacherCard.innerHTML = `<div class="teacher-card"><div>No teacher assigned for <b>${subjectName}</b>.</div></div>`;
+    return;
+  }
+
+  // Build teacher card HTML
+  teacherCard.innerHTML = `
+    <div class="teacher-card">
+      <div class="teacher-photo">${initials(t.name)}</div>
+      <div class="teacher-info">
+        <h3>${t.name}</h3>
+        <p class="small"><b>Department:</b> ${findDeptForSubject(subjectName) || '—'}</p>
+        <p><b>Intro:</b> ${t.intro}</p>
+        <p><b>Experience:</b> ${t.experience}</p>
+        <p><b>Expertise:</b></p>
+        <ul class="meta-list">${t.expertise.map(x=>`<li>${x}</li>`).join('')}</ul>
+        <p><b>Expert Subjects:</b></p>
+        <ul class="meta-list">${t.expertSubjects.map(x=>`<li>${x}</li>`).join('')}</ul>
+        <p class="small"><b>Email:</b> ${t.email} &nbsp; | &nbsp; <b>Phone:</b> ${t.phone}</p>
+      </div>
+    </div>
+  `;
+}
+
+/* small helper: initials for photo block */
+function initials(fullName){
+  const parts = fullName.trim().split(' ');
+  if (parts.length === 1) return parts[0].slice(0,2).toUpperCase();
+  return (parts[0][0]+parts[parts.length-1][0]).toUpperCase();
+}
+
+/* helper to find dept name (search data for subject) */
+function findDeptForSubject(subjectName){
+  for (const d of data){
+    for (const yKey of Object.keys(d.years || {})){
+      const sems = d.years[yKey];
+      for (const semKey of Object.keys(sems || {})){
+        if ((sems[semKey]||[]).includes(subjectName)) return d.name;
+      }
+    }
+  }
+  return null;
+}
+
+</script>
+</body>
+</html>

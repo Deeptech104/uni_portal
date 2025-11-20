@@ -1,0 +1,243 @@
+body { margin: 0; font-family: Arial; background: #f5f5f5; }
+
+/* NAVBAR */
+.navbar { background: #003366; color: white; padding: 15px; text-align: center; }
+.navbar h2 { margin: 0; }
+
+/* MENU */
+.menu {
+    display: flex; background: #002244; padding: 10px; overflow-x: auto;
+    animation: slideIn 0.8s ease-in-out;
+}
+.menu button, .menu a {
+    margin-right: 10px; background: white; border: none;
+    padding: 10px 15px; cursor: pointer; border-radius: 5px;
+    text-decoration: none; color: black;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.menu button:hover, .menu a:hover {
+    background: #e0e0e0;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+}
+@keyframes slideIn {
+    from { transform: translateY(-20px); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+}
+
+/* PAGE */
+.page { display: none; padding: 0; }
+.active { display: block; }
+
+/* DASHBOARD */
+#dashboard { text-align: center; }
+
+/* FORM */
+.form-box {
+    width: 350px; margin: auto; background: white;
+    padding: 20px; border-radius: 6px;
+}
+.form-box input { width: 100%; padding: 10px; margin: 10px 0; }
+.form-box button { width: 100%; padding: 10px; background: #003366; color: white; border: none; }
+
+/* LOGIN PAGE */
+.login-bg {
+    height: 100vh; display: flex; justify-content: center; align-items: center;
+    background: linear-gradient(135deg, #003366, #0066cc, #0099ff);
+    background-size: 300% 300%;
+    animation: gradientMove 8s ease infinite, fadeIn 1s ease-in-out;
+}
+@keyframes gradientMove {
+    0% {background-position: 0% 50%;}
+    50% {background-position: 100% 50%;}
+    100% {background-position: 0% 50%;}
+}
+.login-card {
+    width: 380px; padding: 40px;
+    background: rgba(255,255,255,0.2); backdrop-filter: blur(12px);
+    border-radius: 12px; color: white; text-align: center;
+    animation: slideUp 1s ease-in-out;
+}
+@keyframes slideUp {
+    from { transform: translateY(50px); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+}
+.login-card input {
+    width: 100%; padding: 12px; margin: 12px 0;
+    border-radius: 6px; border: none; background: rgba(255,255,255,0.8);
+}
+.login-card button {
+    width: 100%; padding: 12px; background: #002244;
+    color: white; border: none; border-radius: 6px;
+}
+
+/* HOME PAGE */
+.home-hero {
+    padding: 80px 20px; text-align: center;
+    background: linear-gradient(135deg, #003366, #0055aa, #0088ff);
+    background-size: 300% 300%; animation: heroBG 6s ease infinite, fadeIn 1s ease-in-out;
+    color: white; border-radius: 0 0 20px 20px;
+}
+@keyframes heroBG {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+}
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+.features {
+    padding: 40px 20px;
+    animation: fadeIn 1s ease-in-out 0.5s both;
+}
+
+.hero-title { font-size: 40px; font-weight: bold; }
+.hero-sub { font-size: 20px; margin-bottom: 25px; }
+
+.btn-login-home {
+    padding: 15px 30px; background: white; color: #003366;
+    border-radius: 8px; border: none; cursor: pointer;
+}
+.btn-register-home {
+    padding: 15px 30px; background: #ffdd00; color: black;
+    border-radius: 8px; border: none; cursor: pointer;
+}
+
+.features { padding: 40px 20px; }
+.features-title { color: #003366; text-align: center; font-size: 28px; }
+
+.feature-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 20px;
+}
+.feature-card {
+    background: white; padding: 20px;
+    border-radius: 12px; box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+    text-align: center;
+}
+.feature-icon { font-size: 40px; color: #003366; }
+.feature-name { font-size: 20px; font-weight: bold; }
+
+/* Search Bar */
+.dept-search {
+    width: 100%;
+    padding: 12px;
+    font-size: 17px;
+    border-radius: 6px;
+    border: 1px solid #003366;
+    margin-bottom: 15px;
+}
+
+/* Accordion Menu */
+.accordion-item {
+    background: #990033;
+    color: white;
+    margin-bottom: 8px;
+    border-radius: 6px;
+    overflow: hidden;
+}
+
+.accordion-header {
+    padding: 15px;
+    cursor: pointer;
+    font-size: 18px;
+    font-weight: bold;
+    border-bottom: 1px solid #660022;
+}
+
+.accordion-content {
+    display: none;
+    background: #f3f3f3;
+    color: #222;
+    padding: 15px;
+}
+
+/* Year Section */
+.year-title {
+    font-size: 18px;
+    margin-top: 10px;
+    font-weight: bold;
+}
+
+.subject-list {
+    margin-left: 10px;
+    margin-bottom: 10px;
+}
+
+/* Teacher Card */
+.teacher-card {
+    background: #ffe6ee;
+    padding: 10px;
+    margin: 10px 0;
+    border-radius: 8px;
+}
+.teacher-name {
+    font-weight: bold;
+}
+
+/* Logo Styles */
+.logo {
+    width: 120px;
+    height: 120px;
+    border-radius: 50%;
+    margin-right: 10px;
+    vertical-align: middle;
+}
+
+.hero-logo {
+    width: 120px;
+    height: 120px;
+    border-radius: 50%;
+    margin-bottom: 20px;
+    display: block;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+.login-logo {
+    width: 120px;
+    height: 120px;
+    border-radius: 50%;
+    margin-bottom: 20px;
+    display: block;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+.register-logo {
+    width: 120px;
+    height: 120px;
+    border-radius: 50%;
+    margin-bottom: 20px;
+    display: block;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+.dashboard-logo {
+    width: 120px;
+    height: 120px;
+    border-radius: 50%;
+    display: block;
+    margin: 0 auto 20px auto;
+}
+
+/* ID Card Button */
+.btn-id-card {
+    display: inline-block;
+    padding: 12px 24px;
+    background: linear-gradient(135deg, #003366, #0066cc);
+    color: white;
+    text-decoration: none;
+    border-radius: 8px;
+    font-weight: bold;
+    font-size: 16px;
+    transition: background 0.3s ease, transform 0.2s ease;
+    box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+}
+.btn-id-card:hover {
+    background: linear-gradient(135deg, #0066cc, #0099ff);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 12px rgba(0,0,0,0.3);
+}

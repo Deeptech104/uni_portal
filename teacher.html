@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Auto Subject Selector</title>
+
+<!-- ===== CSS (Light Blue Stylish Theme) ===== -->
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        background: #e8f4ff;
+        padding: 40px;
+    }
+
+    .container {
+        max-width: 550px;
+        margin: auto;
+        background: #ffffff;
+        padding: 30px;
+        border-radius: 15px;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        border-top: 5px solid #4da3ff;
+    }
+
+    h2 {
+        color: #003d73;
+        margin-bottom: 10px;
+    }
+
+    select {
+        width: 100%;
+        padding: 12px;
+        border-radius: 8px;
+        border: 1px solid #8cc7ff;
+        margin-bottom: 20px;
+        font-size: 16px;
+        background: #f0f8ff;
+        outline: none;
+    }
+
+    ul {
+        background: #f0f8ff;
+        padding: 15px;
+        border-radius: 10px;
+        border: 1px solid #b9ddff;
+    }
+
+    li {
+        margin: 6px 0;
+        font-size: 17px;
+        color: #003d73;
+    }
+
+</style>
+</head>
+<body>
+
+<div class="container">
+
+    <h2>Select Department:</h2>
+    <select id="department">
+        <option value="">-- Select Department --</option>
+        <option value="CS">Computer Science</option>
+        <option value="AI">Artificial Intelligence</option>
+        <option value="DS">Data Science</option>
+    </select>
+
+    <h2>Select Year:</h2>
+    <select id="year">
+        <option value="">-- Select Year --</option>
+        <option value="1">1st Year</option>
+        <option value="2">2nd Year</option>
+        <option value="3">3rd Year</option>
+        <option value="4">4th Year</option>
+    </select>
+
+    <h2>Select Semester:</h2>
+    <select id="semester">
+        <option value="">-- Select Semester --</option>
+        <option value="1">1st Semester</option>
+        <option value="2">2nd Semester</option>
+    </select>
+
+    <h2>Subjects:</h2>
+    <ul id="subjectList"></ul>
+
+</div>
+
+<!-- ===== JAVASCRIPT LOGIC ===== -->
+<script>
+const subjects = {
+    CS: {
+        1: {
+            1: ["Intro to CS", "Programming Fundamentals"],
+            2: ["OOP", "Discrete Math"]
+        },
+        2: {
+            1: ["Data Structures", "Operating Systems"],
+            2: ["Software Engineering", "Database Systems"]
+        },
+        3: {
+            1: ["Computer Networks", "Web Engineering"],
+            2: ["DBMS", "Distributed Systems"]
+        },
+        4: {
+            1: ["AI Basics", "Cloud Computing"],
+            2: ["Cyber Security", "Final Year Project"]
+        }
+    },
+
+    AI: {
+        1: {
+            1: ["Intro to AI", "Math for AI"],
+            2: ["Python", "AI Logic"]
+        },
+        2: {
+            1: ["ML Basics", "Data Mining"],
+            2: ["Deep Learning", "Neural Networks"]
+        }
+    },
+
+    DS: {
+        1: {
+            1: ["Intro to DS", "Statistics"],
+            2: ["Python", "Data Visualization"]
+        },
+        2: {
+            1: ["Machine Learning", "Big Data"],
+            2: ["Data Mining", "SQL"]
+        }
+    }
+};
+
+function updateSubjects() {
+    const dept = document.getElementById("department").value;
+    const year = document.getElementById("year").value;
+    const sem = document.getElementById("semester").value;
+    const subjectList = document.getElementById("subjectList");
+
+    subjectList.innerHTML = "";
+
+    if (dept && year && sem && subjects[dept] && subjects[dept][year] && subjects[dept][year][sem]) {
+        subjects[dept][year][sem].forEach(sub => {
+            const li = document.createElement("li");
+            li.textContent = sub;
+            subjectList.appendChild(li);
+        });
+    }
+}
+
+document.getElementById("department").addEventListener("change", updateSubjects);
+document.getElementById("year").addEventListener("change", updateSubjects);
+document.getElementById("semester").addEventListener("change", updateSubjects);
+</script>
+
+</body>
+</html>

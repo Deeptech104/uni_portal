@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>University Student ID Card Generator</title>
+<style>
+  :root{
+    --primary:#0b4f66;
+    --accent:#28a5ff;
+    --card-bg:#ffffff;
+    --muted:#6b7a84;
+  }
+  body{
+    font-family: "Segoe UI", Roboto, Arial, sans-serif;
+    background: linear-gradient(180deg,#eef8ff 0%, #f7fbff 100%);
+    margin:0; padding:30px; color:#053549;
+  }
+
+  .wrap{ max-width:1100px; margin:0 auto; display:grid; grid-template-columns: 1fr 520px; gap:24px; align-items:start; }
+
+  h1{ margin:0 0 16px; color:var(--primary); font-size:24px; }
+  p.sub{ margin:6px 0 18px; color:var(--muted); }
+
+  /* FORM */
+  .card{
+    background:var(--card-bg); border-radius:14px; padding:20px;
+    box-shadow: 0 6px 24px rgba(8,32,56,0.08);
+  }
+  label{ display:block; font-weight:600; margin:10px 0 6px; color:var(--primary); }
+  input[type="text"], input[type="tel"], select, textarea{
+    width:100%; padding:10px 12px; border-radius:8px; border:1px solid #d7eaf6;
+    background:#f7fbff; color:#053549; box-sizing:border-box; font-size:15px;
+  }
+  textarea{ min-height:70px; resize:vertical; }
+
+  .row{ display:flex; gap:10px; }
+  .col{ flex:1; }
+
+  .file-box{ display:flex; gap:12px; align-items:center; margin-top:8px; }
+  .preview{
+    width:84px; height:84px; border-radius:8px; border:1px dashed #cfe9ff; overflow:hidden;
+    display:flex; align-items:center; justify-content:center; background:#f2fbff;
+  }
+  .preview img{ width:100%; height:100%; object-fit:cover; }
+
+  .btn{
+    display:inline-block; padding:10px 14px; border-radius:8px; background:var(--primary); color:white; border:none;
+    cursor:pointer; font-weight:700; margin-top:12px;
+  }
+  .btn.secondary{ background:#0ea5b3; margin-left:8px; }
+  .muted{ color:var(--muted); font-size:13px; margin-top:8px; }
+
+  /* ID Preview Panel */
+  .preview-wrap{ display:flex; flex-direction:column; gap:14px; align-items:center; }
+
+  /* Card visual area (canvas wrapper) */
+  .id-frame{
+    width: 480px; border-radius:12px; background: linear-gradient(180deg,#ffffff 0%, #f4fbff 100%);
+    padding:12px; box-shadow: 0 10px 30px rgba(8,32,56,0.08);
+  }
+
+  .id-top { display:flex; gap:12px; align-items:center; }
+  .logo {
+    width:72px; height:72px; border-radius:8px; background:linear-gradient(135deg,var(--accent),var(--primary));
+    display:flex; align-items:center; justify-content:center; color:white; font-weight:800; font-size:18px;
+  }
+  .univ-info { flex:1; }
+  .univ-info h3{ margin:0; color:var(--primary); font-size:18px; }
+  .univ-info p{ margin:2px 0 0; color:var(--muted); font-size:13px; }
+
+  .id-body{ display:flex; gap:12px; margin-top:12px; align-items:center; }
+  .photo-box { width:140px; height:160px; background:#f2fbff; border-radius:8px; border:1px solid #dff4ff; display:flex; align-items:center; justify-content:center; overflow:hidden; }
+  .photo-box img{ width:100%; height:100%; object-fit:cover; }
+
+  .details{ flex:1; }
+  .field{ font-weight:700; color:var(--primary); margin:6px 0 2px; font-size:14px;}
+  .value{ font-weight:600; color:#153b4a; font-size:15px; margin-bottom:8px; }
+  .small-muted{ color:var(--muted); font-size:12px; margin-top:6px; }
+
+  .id-footer{ display:flex; justify-content:space-between; align-items:center; margin-top:12px; }
+  .sign{ font-size:13px; color:var(--muted); text-align:center; }
+  .meta{ font-size:12px; color:var(--muted); }
+
+  /* responsive */
+  @media (max-width:980px){
+    .wrap{ grid-template-columns: 1fr; padding:10px; }
+    .id-frame{ width:100%; }
+  }
+
+</style>
+</head>
+<body>
+
+<div class="wrap">
+
+  <!-- LEFT: form -->
+  <div class="card">
+    <h1>Student ID Application</h1>
+    <p class="sub">Fill below details and upload a clear photo. Click "Generate ID" to create & download your university ID card.</p>
+
+    <label>Full Name</label>
+    <input id="inp_name" type="text" placeholder="e.g. Muhammad Shoaib Khan">
+
+    <div class="row">
+      <div class="col">
+        <label>Department</label>
+        <select id="inp_dept">
+          <option value="">-- Select Department --</option>
+          <option>Computer Science</option>
+          <option>Artificial Intelligence</option>
+          <option>Data Science</option>
+          <option>English</option>
+          <option>Urdu</option>
+        </select>
+      </div>
+
+      <div class="col">
+        <label>Roll No</label>
+        <input id="inp_roll" type="text" placeholder="e.g. CS-2025-001">
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="col">
+        <label>Blood Group</label>
+        <select id="inp_blood">
+          <option value="">-- Select --</option>
+          <option>A+</option><option>A-</option><option>B+</option><option>B-</option>
+          <option>O+</option><option>O-</option><option>AB+</option><option>AB-</option>
+        </select>
+      </div>
+      <div class="col">
+        <label>Contact No</label>
+        <input id="inp_phone" type="tel" placeholder="+92-300-1234567">
+      </div>
+    </div>
+
+    <label>Home Address</label>
+    <textarea id="inp_address" placeholder="House no / street / city"></textarea>
+
+    <label>Upload Photo (JPG or PNG) — preview below</label>
+    <div class="file-box">
+      <div class="preview" id="photoPreview">No photo</div>
+      <div style="flex:1;">
+        <input id="inp_photo" type="file" accept="image/*">
+        <div class="muted small">Use a clear head-and-shoulder photo. Max recommended size 2 MB.</div>
+      </div>
+    </div>
+
+    <div style="margin-top:16px;">
+      <button class="btn" id="btnGenerate">Generate ID</button>
+      <button class="btn secondary" id="btnDownload" style="display:none;">Download PNG</button>
+      <button class="btn secondary" id="btnPrint" style="display:none;">Print</button>
+    </div>
+
+    <div class="muted">Tip: After generating, click Download to save the card as an image.</div>
+  </div>
+
+  <!-- RIGHT: ID preview / canvas -->
+  <div class="preview-wrap">
+    <div class="card id-frame">
+      <div class="id-top">
+        <div class="logo">UNI</div>
+        <div class="univ-info">
+          <h3>My University Name</h3>
+          <p class="small-muted">Official Student Identity Card</p>
+        </div>
+      </div>
+
+      <div class="id-body">
+        <div class="photo-box" id="photoBox">
+          <div style="color:#7fbfe6; font-weight:700;">Photo</div>
+        </div>
+
+        <div class="details">
+          <div class="field">Full Name</div>
+          <div id="p_name" class="value">—</div>
+
+          <div class="field">Department</div>
+          <div id="p_dept" class="value">—</div>
+
+          <div class="field">Roll No</div>
+          <div id="p_roll" class="value">—</div>
+
+          <div class="row" style="margin-top:6px;">
+            <div class="col">
+              <div class="field">Blood Group</div>
+              <div id="p_blood" class="value">—</div>
+            </div>
+            <div class="col">
+              <div class="field">Phone</div>
+              <div id="p_phone" class="value">—</div>
+            </div>
+          </div>
+
+          <div class="small-muted" style="margin-top:8px;">Address</div>
+          <div id="p_addr" class="small-muted">—</div>
+        </div>
+      </div>
+
+      <div class="id-footer">
+        <div class="sign">
+          <div style="font-weight:800;">Registrar</div>
+          <div class="small-muted">Signature & Seal</div>
+        </div>
+        <div class="meta small-muted">Valid Till: <span id="p_valid">31-12-2026</span></div>
+      </div>
+    </div>
+
+    <!-- Hidden high-res canvas used for generating downloadable ID -->
+    <canvas id="idCanvas" width="1024" height="640" style="display:none;"></canvas>
+  </div>
+
+</div>
+
+<script>
+  // Elements
+  const inpName = document.getElementById('inp_name');
+  const inpDept = document.getElementById('inp_dept');
+  const inpRoll = document.getElementById('inp_roll');
+  const inpBlood = document.getElementById('inp_blood');
+  const inpPhone = document.getElementById('inp_phone');
+  const inpAddress = document.getElementById('inp_address');
+  const inpPhoto = document.getElementById('inp_photo');
+
+  const photoPreview = document.getElementById('photoPreview');
+  const photoBox = document.getElementById('photoBox');
+
+  const p_name = document.getElementById('p_name');
+  const p_dept = document.getElementById('p_dept');
+  const p_roll = document.getElementById('p_roll');
+  const p_blood = document.getElementById('p_blood');
+  const p_phone = document.getElementById('p_phone');
+  const p_addr = document.getElementById('p_addr');
+  const p_valid = document.getElementById('p_valid');
+
+  const btnGenerate = document.getElementById('btnGenerate');
+  const btnDownload = document.getElementById('btnDownload');
+  const btnPrint = document.getElementById('btnPrint');
+
+  const idCanvas = document.getElementById('idCanvas');
+
+  let uploadedImageDataUrl = null;
+
+  // preview image when user uploads
+  inpPhoto.addEventListener('change', function(e){
+    const file = e.target.files[0];
+    if(!file) return;
+    if(!file.type.startsWith('image/')) { alert('Please upload an image file'); return; }
+    const reader = new FileReader();
+    reader.onload = function(ev){
+      uploadedImageDataUrl = ev.target.result;
+      // show small preview
+      photoPreview.innerHTML = '';
+      const img = document.createElement('img');
+      img.src = uploadedImageDataUrl;
+      photoPreview.appendChild(img);
+
+      // also show in big photo box
+      photoBox.innerHTML = '';
+      const img2 = document.createElement('img');
+      img2.src = uploadedImageDataUrl;
+      photoBox.appendChild(img2);
+    };
+    reader.readAsDataURL(file);
+  });
+
+  // Update preview fields live if user types
+  function updatePreviewFields(){
+    p_name.textContent = inpName.value || '—';
+    p_dept.textContent = inpDept.value || '—';
+    p_roll.textContent = inpRoll.value || '—';
+    p_blood.textContent = inpBlood.value || '—';
+    p_phone.textContent = inpPhone.value || '—';
+    p_addr.textContent = inpAddress.value || '—';
+
+    // set validity to 2 years ahead
+    const now = new Date();
+    const valid = new Date(now.getFullYear()+2, now.getMonth(), now.getDate());
+    p_valid.textContent = valid.toLocaleDateString();
+  }
+
+  // attach input events to update live
+  [inpName, inpDept, inpRoll, inpBlood, inpPhone, inpAddress].forEach(el=>{
+    el.addEventListener('input', updatePreviewFields);
+  });
+
+  updatePreviewFields();
+
+  // Generate ID on canvas (high-res) and enable download
+  btnGenerate.addEventListener('click', function(){
+    // Basic validation
+    if(!inpName.value.trim()){ alert('Please enter full name'); inpName.focus(); return; }
+    if(!inpDept.value){ alert('Please select department'); inpDept.focus(); return; }
+    if(!inpRoll.value.trim()){ alert('Please enter roll no'); inpRoll.focus(); return; }
+    if(!uploadedImageDataUrl){ if(!confirm('No photo uploaded. Generate ID without photo?')) return; }
+
+    updatePreviewFields();
+
+    // Draw on canvas
+    const c = idCanvas;
+    const ctx = c.getContext('2d');
+
+    // Clear
+    ctx.clearRect(0,0,c.width,c.height);
+
+    // Background
+    const grad = ctx.createLinearGradient(0,0,c.width,0);
+    grad.addColorStop(0,'#eaf8ff');
+    grad.addColorStop(0.5,'#ffffff');
+    grad.addColorStop(1,'#f0fbff');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0,0,c.width,c.height);
+
+    // Card border area
+    const margin = 48;
+    const w = c.width - margin*2;
+    const h = c.height - margin*2;
+    // white panel
+    ctx.fillStyle = '#ffffff';
+    roundRect(ctx, margin, margin, w, h, 20, true, false);
+
+    // University header
+    ctx.fillStyle = '#0b4f66';
+    ctx.font = 'bold 36px Arial';
+    ctx.fillText('My University Name', margin+24, margin+58);
+
+    ctx.font = '16px Arial';
+    ctx.fillStyle = '#2e5562';
+    ctx.fillText('Official Student Identity Card', margin+24, margin+88);
+
+    // draw logo square
+    const logoX = margin + w - 160;
+    const logoY = margin + 24;
+    ctx.fillStyle = '#28a5ff';
+    roundRect(ctx, logoX, logoY, 112, 64, 8, true, false);
+    ctx.fillStyle = '#fff';
+    ctx.font = '700 28px Arial';
+    ctx.fillText('UNI', logoX+18, logoY+42);
+
+    // Left photo box
+    const photoX = margin + 24;
+    const photoY = margin + 120;
+    const photoW = 320, photoH = 400;
+    // photo background
+    ctx.fillStyle = '#f2fbff';
+    roundRect(ctx, photoX, photoY, photoW, photoH, 12, true, false);
+
+    // draw uploaded image if any
+    if(uploadedImageDataUrl){
+      // create image object
+      const img = new Image();
+      img.onload = function(){
+        // center-crop into box
+        const scale = Math.max(photoW / img.width, photoH / img.height);
+        const sw = photoW / scale, sh = photoH / scale;
+        const sx = (img.width - sw)/2;
+        const sy = (img.height - sh)/2;
+        // draw clipped
+        ctx.drawImage(img, sx, sy, sw, sh, photoX, photoY, photoW, photoH);
+        // After drawing image, draw remaining details
+        drawRightPanel();
+        enableDownload();
+      };
+      img.src = uploadedImageDataUrl;
+    } else {
+      // placeholder
+      ctx.fillStyle = '#dff6ff';
+      roundRect(ctx, photoX, photoY, photoW, photoH, 12, true, false);
+      ctx.fillStyle = '#0b4f66';
+      ctx.font = '700 24px Arial';
+      ctx.fillText('NO PHOTO', photoX+70, photoY + photoH/2);
+      drawRightPanel();
+      enableDownload();
+    }
+
+    // function to draw right side details after image placed
+    function drawRightPanel(){
+      const rx = photoX + photoW + 24;
+      const ry = photoY;
+      const rw = w - (photoW + 24 + 24);
+      // name
+      ctx.fillStyle = '#0b4f66';
+      ctx.font = '700 28px Arial';
+      ctx.fillText(inpName.value || '-', rx, ry + 38);
+
+      // meta fields
+      ctx.font = '600 18px Arial';
+      ctx.fillStyle = '#0b4f66';
+      ctx.fillText('Department:', rx, ry + 88);
+      ctx.font = '500 18px Arial'; ctx.fillStyle = '#153b4a';
+      ctx.fillText(inpDept.value || '-', rx + 160, ry + 88);
+
+      ctx.font = '600 18px Arial'; ctx.fillStyle = '#0b4f66';
+      ctx.fillText('Roll No:', rx, ry + 118);
+      ctx.font = '500 18px Arial'; ctx.fillStyle = '#153b4a';
+      ctx.fillText(inpRoll.value || '-', rx + 160, ry + 118);
+
+      ctx.font = '600 18px Arial'; ctx.fillStyle = '#0b4f66';
+      ctx.fillText('Blood Group:', rx, ry + 148);
+      ctx.font = '500 18px Arial'; ctx.fillStyle = '#153b4a';
+      ctx.fillText(inpBlood.value || '-', rx + 160, ry + 148);
+
+      ctx.font = '600 18px Arial'; ctx.fillStyle = '#0b4f66';
+      ctx.fillText('Phone:', rx, ry + 178);
+      ctx.font = '500 18px Arial'; ctx.fillStyle = '#153b4a';
+      ctx.fillText(inpPhone.value || '-', rx + 160, ry + 178);
+
+      // address (wrap)
+      ctx.font = '600 16px Arial'; ctx.fillStyle = '#0b4f66';
+      ctx.fillText('Address:', rx, ry + 208);
+      ctx.font = '500 14px Arial'; ctx.fillStyle = '#234b5c';
+      wrapText(ctx, inpAddress.value || '-', rx, ry + 232, rw - 14, 20);
+
+      // footer validity
+      ctx.font = '600 14px Arial'; ctx.fillStyle = '#6b7a84';
+      const now = new Date();
+      const valid = new Date(now.getFullYear()+2, now.getMonth(), now.getDate());
+      ctx.fillText('Valid Till: ' + valid.toLocaleDateString(), rx, photoY + photoH - 18);
+    }
+
+    // helper - enable download button
+    function enableDownload(){
+      btnDownload.style.display = 'inline-block';
+      btnPrint.style.display = 'inline-block';
+      // show a small success feedback
+      btnGenerate.textContent = 'Generated ✓';
+      setTimeout(()=> btnGenerate.textContent = 'Generate ID', 1500);
+    }
+
+  }); // end generate
+
+  // Download PNG from canvas
+  btnDownload.addEventListener('click', function(){
+    const link = document.createElement('a');
+    link.download = (inp_roll.value || 'student-id') + '.png';
+    link.href = idCanvas.toDataURL('image/png');
+    link.click();
+  });
+
+  // Print — open new window with image
+  btnPrint.addEventListener('click', function(){
+    const dataUrl = idCanvas.toDataURL('image/png');
+    const w = window.open('');
+    w.document.write(`<img src="${dataUrl}" style="width:100%"/>`);
+    w.document.close();
+    w.focus();
+    w.print();
+  });
+
+  // Utility: rounded rectangle
+  function roundRect(ctx, x, y, width, height, radius, fill, stroke) {
+    if (typeof stroke === 'undefined') { stroke = true; }
+    if (typeof radius === 'undefined') { radius = 5; }
+    if (typeof radius === 'number') {
+      radius = {tl: radius, tr: radius, br: radius, bl: radius};
+    } else {
+      var defaultRadius = {tl: 0, tr: 0, br: 0, bl: 0};
+      for (var side in defaultRadius) {
+        radius[side] = radius[side] || defaultRadius[side];
+      }
+    }
+    ctx.beginPath();
+    ctx.moveTo(x + radius.tl, y);
+    ctx.lineTo(x + width - radius.tr, y);
+    ctx.quadraticCurveTo(x + width, y, x + width, y + radius.tr);
+    ctx.lineTo(x + width, y + height - radius.br);
+    ctx.quadraticCurveTo(x + width, y + height, x + width - radius.br, y + height);
+    ctx.lineTo(x + radius.bl, y + height);
+    ctx.quadraticCurveTo(x, y + height, x, y + height - radius.bl);
+    ctx.lineTo(x, y + radius.tl);
+    ctx.quadraticCurveTo(x, y, x + radius.tl, y);
+    ctx.closePath();
+    if (fill) { ctx.fill(); }
+    if (stroke) { ctx.strokeStyle = '#e2f4ff'; ctx.stroke(); }
+  }
+
+  // text wrap helper
+  function wrapText(ctx, text, x, y, maxWidth, lineHeight) {
+    if(!text) return;
+    var words = text.split(' ');
+    var line = '';
+    for(var n = 0; n < words.length; n++) {
+      var testLine = line + words[n] + ' ';
+      var metrics = ctx.measureText(testLine);
+      var testWidth = metrics.width;
+      if (testWidth > maxWidth && n > 0) {
+        ctx.fillText(line, x, y);
+        line = words[n] + ' ';
+        y += lineHeight;
+      }
+      else {
+        line = testLine;
+      }
+    }
+    ctx.fillText(line, x, y);
+  }
+
+  // small UX: click preview to open file selector
+  photoPreview.addEventListener('click', ()=> inpPhoto.click());
+
+</script>
+
+</body>
+</html>

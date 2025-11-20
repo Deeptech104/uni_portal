@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>University Challan Generator — Auto Full-Year & Exam Fees</title>
+<style>
+  :root{
+    --primary:#0b4f66;
+    --accent:#28a5ff;
+    --muted:#6b7a84;
+    --card:#ffffff;
+  }
+  body{
+    font-family: "Segoe UI", Roboto, Arial, sans-serif;
+    background: linear-gradient(180deg,#f3fbff 0%, #ffffff 100%);
+    margin:0; padding:28px; color:#053549;
+  }
+  .wrap{ max-width:1100px; margin:0 auto; display:grid; grid-template-columns: 1fr 520px; gap:24px; align-items:start; }
+
+  h1{ margin:0 0 12px; color:var(--primary); font-size:22px; }
+  p.sub{ margin:6px 0 18px; color:var(--muted); }
+
+  .card{
+    background:var(--card); border-radius:12px; padding:18px;
+    box-shadow: 0 8px 30px rgba(8,32,56,0.06);
+  }
+
+  label{ display:block; font-weight:700; margin:8px 0 6px; color:var(--primary); font-size:14px; }
+  select,input[type="text"],input[type="tel"],textarea{
+    width:100%; padding:10px 12px; border-radius:8px; border:1px solid #d7eaf6;
+    background:#f7fbff; color:#053549; box-sizing:border-box; font-size:14px;
+  }
+  textarea{ min-height:64px; resize:vertical; }
+
+  .row{ display:flex; gap:10px; margin-top:8px; }
+  .col{ flex:1; }
+
+  .checkbox-row{ display:flex; gap:12px; align-items:center; margin-top:8px; flex-wrap:wrap; }
+  .small{ font-size:13px; color:var(--muted); margin-top:6px; }
+
+  .btn{
+    display:inline-block; padding:10px 14px; border-radius:8px; background:var(--primary); color:white; border:none;
+    cursor:pointer; font-weight:700; margin-top:12px;
+  }
+  .btn.secondary{ background:#0ea5b3; margin-left:8px; }
+
+  .result{ margin-top:14px; padding:12px; background:#f1fbff; border-radius:8px; border-left:6px solid #28a5ff; }
+
+  /* preview panel */
+  .preview-wrap{ display:flex; flex-direction:column; gap:12px; align-items:center; }
+  .challan-frame{ width:100%; max-width:520px; border-radius:10px; background:#fff; padding:14px; box-shadow:0 10px 28px rgba(8,32,56,0.06); }
+  .header-row{ display:flex; gap:12px; align-items:center; }
+  .logo{ width:72px; height:72px; border-radius:8px; background:linear-gradient(135deg,var(--accent),var(--primary)); color:white; display:flex; align-items:center; justify-content:center; font-weight:800; font-size:18px; }
+  .uni-title{ font-size:18px; font-weight:800; color:var(--primary); }
+  .uni-sub{ font-size:12px; color:var(--muted); }
+
+  .body-row{ display:flex; gap:12px; margin-top:12px; }
+  .photo{ width:110px; height:130px; border-radius:6px; background:#f2fbff; border:1px solid #dff4ff; display:flex; align-items:center; justify-content:center; overflow:hidden; }
+  .info{ flex:1; }
+  .info .k{ font-weight:700; color:var(--muted); font-size:12px; }
+  .info .v{ font-weight:700; color:#0b4f66; font-size:15px; margin-bottom:6px; }
+
+  .fees-table{ width:100%; margin-top:12px; border-collapse:collapse; font-size:14px; }
+  .fees-table td{ padding:8px 6px; border-bottom:1px dashed #eef7ff; }
+  .fees-total{ font-weight:800; font-size:18px; color:#0b4f66; text-align:right; padding-top:6px; }
+
+  .meta{ display:flex; justify-content:space-between; margin-top:10px; font-size:13px; color:var(--muted); }
+
+  @media (max-width:980px){
+    .wrap{ grid-template-columns: 1fr; padding:10px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+
+  <!-- LEFT: Form -->
+  <div class="card">
+    <h1>Generate Fee / Exam Challan</h1>
+    <p class="sub">Select department, year, semester and optional items. Click "Calculate" then "Generate Challan" to create and download the challan image.</p>
+
+    <label>Full Name</label>
+    <input id="name" type="text" placeholder="Student full name">
+
+    <div class="row">
+      <div class="col">
+        <label>Department</label>
+        <select id="dept">
+          <option value="">-- Select Department --</option>
+          <option>Computer Science</option>
+          <option>Artificial Intelligence</option>
+          <option>Data Science</option>
+          <option>English</option>
+          <option>Urdu</option>
+        </select>
+      </div>
+      <div class="col">
+        <label>Roll No</label>
+        <input id="roll" type="text" placeholder="e.g. CS-2025-001">
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="col">
+        <label>Year</label>
+        <select id="year">
+          <option value="1">1st Year</option>
+          <option value="2">2nd Year</option>
+          <option value="3">3rd Year</option>
+          <option value="4">4th Year</option>
+        </select>
+      </div>
+      <div class="col">
+        <label>Semester</label>
+        <select id="semester">
+          <option>1st Semester</option>
+          <option>2nd Semester</option>
+          <option>3rd Semester</option>
+          <option>4th Semester</option>
+          <option>5th Semester</option>
+          <option>6th Semester</option>
+          <option>7th Semester</option>
+          <option>8th Semester</option>
+        </select>
+      </div>
+    </div>
+
+    <label>Optional Add-ons</label>
+    <div class="checkbox-row">
+      <label><input id="hostel" type="checkbox"> Hostel (30,000)</label>
+      <label><input id="transport" type="checkbox"> Transport (15,000)</label>
+      <label><input id="library" type="checkbox"> Library (2,000)</label>
+    </div>
+
+    <label>Due Date</label>
+    <input id="dueDate" type="text" placeholder="YYYY-MM-DD (e.g. 2025-03-20)">
+
+    <label>Contact No / Email</label>
+    <input id="contact" type="text" placeholder="+92-300-1234567 or email@example.com">
+
+    <label>Address</label>
+    <textarea id="address" placeholder="Home / city / postal code"></textarea>
+
+    <label>Upload Photo (optional)</label>
+    <div class="row" style="align-items:center;">
+      <div style="width:110px; height:130px; background:#f7fbff; border-radius:8px; display:flex; align-items:center; justify-content:center; border:1px dashed #dbeffa; overflow:hidden;" id="photoPreview">Photo</div>
+      <div style="flex:1;">
+        <input id="photoUpload" type="file" accept="image/*">
+        <div class="small">Head & shoulders photo recommended. Will appear on challan if uploaded.</div>
+      </div>
+    </div>
+
+    <div style="margin-top:12px;">
+      <button class="btn" id="btnCalc">Calculate Fees</button>
+      <button class="btn secondary" id="btnGen" style="display:none;">Generate Challan</button>
+      <button class="btn secondary" id="btnDL" style="display:none;">Download PNG</button>
+    </div>
+
+    <div id="calcResult" class="result" style="display:none;"></div>
+  </div>
+
+  <!-- RIGHT: Preview -->
+  <div class="preview-wrap">
+    <div class="card challan-frame" id="previewFrame">
+      <div class="header-row">
+        <div class="logo">UNI</div>
+        <div>
+          <div class="uni-title">My University Name</div>
+          <div class="uni-sub">Official Fee / Exam Challan</div>
+        </div>
+      </div>
+
+      <div class="body-row">
+        <div class="photo" id="previewPhoto">No Photo</div>
+
+        <div class="info">
+          <div class="k">Name</div><div id="pv_name" class="v">—</div>
+          <div class="k">Department</div><div id="pv_dept" class="v">—</div>
+          <div class="k">Roll</div><div id="pv_roll" class="v">—</div>
+          <div class="k">Contact</div><div id="pv_contact" class="v">—</div>
+        </div>
+      </div>
+
+      <table class="fees-table" id="feesTable" style="margin-top:10px;">
+        <!-- dynamic rows -->
+      </table>
+
+      <div class="fees-total" id="pv_total">Total: —</div>
+      <div class="meta"><div id="pv_duedate">Due Date: —</div><div id="pv_generated">Generated: —</div></div>
+    </div>
+
+    <!-- hidden canvas used for PNG generation -->
+    <canvas id="challanCanvas" width="1024" height="768" style="display:none;"></canvas>
+  </div>
+
+</div>
+
+<script>
+/* ---------- Fee data & logic ---------- */
+
+const baseDepartmentFees = {
+  "Computer Science": 95000,
+  "Artificial Intelligence": 98000,
+  "Data Science": 100000,
+  "English": 65000,
+  "Urdu": 55000
+};
+
+const examFees = {
+  "1st Semester": 4500, "2nd Semester": 4500,
+  "3rd Semester": 5200, "4th Semester": 5200,
+  "5th Semester": 6000, "6th Semester": 6000,
+  "7th Semester": 6500, "8th Semester": 6500
+};
+
+const optionalCharges = { hostel:30000, transport:15000, library:2000 };
+
+function calculateYearlyFee(dept, year){
+  let base = baseDepartmentFees[dept] || 0;
+  let increase = (year - 1) * 0.05;
+  return Math.round(base + base * increase);
+}
+
+function computeLateFee(dueDateStr){
+  if(!dueDateStr) return 0;
+  const today = new Date();
+  const due = new Date(dueDateStr);
+  if(isNaN(due.getTime())) return 0;
+  return today > due ? 500 : 0;
+}
+
+/* ---------- UI elements ---------- */
+const nameEl = document.getElementById('name');
+const deptEl = document.getElementById('dept');
+const rollEl = document.getElementById('roll');
+const yearEl = document.getElementById('year');
+const semEl = document.getElementById('semester');
+const hostelEl = document.getElementById('hostel');
+const transportEl = document.getElementById('transport');
+const libraryEl = document.getElementById('library');
+const dueEl = document.getElementById('dueDate');
+const contactEl = document.getElementById('contact');
+const addressEl = document.getElementById('address');
+
+const calcResult = document.getElementById('calcResult');
+const btnCalc = document.getElementById('btnCalc');
+const btnGen = document.getElementById('btnGen');
+const btnDL = document.getElementById('btnDL');
+
+const pv_name = document.getElementById('pv_name');
+const pv_dept = document.getElementById('pv_dept');
+const pv_roll = document.getElementById('pv_roll');
+const pv_contact = document.getElementById('pv_contact');
+const pv_total = document.getElementById('pv_total');
+const pv_duedate = document.getElementById('pv_duedate');
+const pv_generated = document.getElementById('pv_generated');
+
+const feesTable = document.getElementById('feesTable');
+const previewPhoto = document.getElementById('previewPhoto');
+
+const photoUpload = document.getElementById('photoUpload');
+let uploadedPhotoDataUrl = null;
+
+photoUpload.addEventListener('change', function(e){
+  const f = e.target.files[0];
+  if(!f) return;
+  if(!f.type.startsWith('image/')){ alert('Upload image file'); return; }
+  const r = new FileReader();
+  r.onload = function(ev){
+    uploadedPhotoDataUrl = ev.target.result;
+    previewPhoto.innerHTML = '';
+    const img = document.createElement('img');
+    img.src = uploadedPhotoDataUrl;
+    img.style.width = '100%'; img.style.height = '100%'; img.style.objectFit = 'cover';
+    previewPhoto.appendChild(img);
+  };
+  r.readAsDataURL(f);
+});
+
+/* ---------- Calculate fees ---------- */
+let lastCalc = null;
+
+btnCalc.addEventListener('click', function(){
+  const name = nameEl.value.trim();
+  const dept = deptEl.value;
+  const roll = rollEl.value.trim();
+  const year = parseInt(yearEl.value,10);
+  const sem = semEl.value;
+  const dueDate = dueEl.value.trim();
+  const contact = contactEl.value.trim();
+  const address = addressEl.value.trim();
+
+  if(!name || !dept || !roll){ alert('Please fill Name, Department and Roll No'); return; }
+
+  const yearlyFee = calculateYearlyFee(dept, year);
+  const examFee = examFees[sem] || 0;
+  const hostel = hostelEl.checked ? optionalCharges.hostel : 0;
+  const transport = transportEl.checked ? optionalCharges.transport : 0;
+  const library = libraryEl.checked ? optionalCharges.library : 0;
+  const late = computeLateFee(dueDate);
+
+  const items = [
+    {label:'Yearly Fee', amount:yearlyFee},
+    {label:'Exam Fee', amount:examFee}
+  ];
+  if(hostel) items.push({label:'Hostel', amount:hostel});
+  if(transport) items.push({label:'Transport', amount:transport});
+  if(library) items.push({label:'Library', amount:library});
+  if(late) items.push({label:'Late Fee', amount:late});
+
+  const total = items.reduce((s,i)=>s+i.amount,0);
+
+  // show summary
+  calcResult.style.display = 'block';
+  calcResult.innerHTML = `<b>Summary</b><br>
+    Name: ${name}<br>
+    Department: ${dept}<br>
+    Roll: ${roll}<br>
+    Year: ${year} | Semester: ${sem}<br><br>
+    ${ items.map(it=>`${it.label}: ${it.amount} PKR`).join('<br>') }
+    <hr>
+    <b>Total: ${total} PKR</b>`;
+
+  // fill preview
+  pv_name.textContent = name;
+  pv_dept.textContent = dept;
+  pv_roll.textContent = roll;
+  pv_contact.textContent = contact || '—';
+  pv_duedate.textContent = dueDate || '—';
+  pv_generated.textContent = (new Date()).toLocaleString();
+
+  // build fees table
+  feesTable.innerHTML = '';
+  items.forEach(it=>{
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td style="width:70%">${it.label}</td><td style="text-align:right">${it.amount} PKR</td>`;
+    feesTable.appendChild(tr);
+  });
+  pv_total.textContent = 'Total: ' + total + ' PKR';
+
+  lastCalc = { name, dept, roll, year, sem, dueDate, contact, address, items, total };
+
+  btnGen.style.display = 'inline-block';
+});
+
+/* ---------- Generate challan image on canvas ---------- */
+const canvas = document.getElementById('challanCanvas');
+const ctx = canvas.getContext('2d');
+
+function drawChallanToCanvas(calc){
+  // clear
+  ctx.fillStyle = '#f3fbff';
+  ctx.fillRect(0,0,canvas.width,canvas.height);
+
+  // main card area
+  const margin = 48;
+  const w = canvas.width - margin*2;
+  const h = canvas.height - margin*2;
+
+  ctx.fillStyle = '#ffffff';
+  roundRect(ctx, margin, margin, w, h, 16, true, true);
+
+  // header
+  ctx.fillStyle = '#0b4f66';
+  ctx.font = 'bold 36px Arial';
+  ctx.fillText('My University Name', margin+24, margin+56);
+
+  ctx.font = '16px Arial';
+  ctx.fillStyle = '#234b5c';
+  ctx.fillText('Official Fee / Exam Challan', margin+24, margin+86);
+
+  // right top small box (challan id & date)
+  const boxX = margin + w - 320;
+  const boxY = margin + 28;
+  ctx.fillStyle = '#eaf8ff';
+  roundRect(ctx, boxX, boxY, 280, 64, 8, true, false);
+  ctx.fillStyle = '#0b4f66';
+  ctx.font = '600 14px Arial';
+  ctx.fillText('Challan ID: ' + (calc.roll + '-' + Date.now().toString().slice(-5)), boxX+14, boxY+24);
+  ctx.fillStyle = '#153b4a';
+  ctx.font = '14px Arial';
+  ctx.fillText('Generated: ' + (new Date()).toLocaleString(), boxX+14, boxY+44);
+
+  // photo box
+  const photoX = margin + 24;
+  const photoY = margin + 120;
+  const photoW = 220, photoH = 280;
+  roundRect(ctx, photoX, photoY, photoW, photoH, 8, true, true);
+  ctx.fillStyle = '#f2fbff';
+  roundRect(ctx, photoX+4, photoY+4, photoW-8, photoH-8, 6, true, false);
+
+  // draw uploaded photo if exists
+  if(uploadedPhotoDataUrl){
+    const img = new Image();
+    img.onload = function(){
+      // cover
+      const scale = Math.max((photoW-8)/img.width, (photoH-8)/img.height);
+      const sw = (photoW-8)/scale, sh = (photoH-8)/scale;
+      const sx = (img.width - sw)/2, sy = (img.height - sh)/2;
+      ctx.drawImage(img, sx, sy, sw, sh, photoX+4, photoY+4, photoW-8, photoH-8);
+      drawRight(calc, photoX+photoW+18, photoY, w - (photoW + 18 + 24) );
+    };
+    img.src = uploadedPhotoDataUrl;
+  } else {
+    // placeholder text
+    ctx.fillStyle = '#dff6ff';
+    ctx.fillRect(photoX+4, photoY+4, photoW-8, photoH-8);
+    ctx.fillStyle = '#0b4f66';
+    ctx.font = 'bold 18px Arial';
+    ctx.fillText('NO PHOTO', photoX+photoW/2 - 40, photoY + photoH/2);
+    drawRight(calc, photoX+photoW+18, photoY, w - (photoW + 18 + 24) );
+  }
+
+  // draw right side (details + table)
+  function drawRight(calc, rx, ry, rw){
+    // student details
+    ctx.fillStyle = '#0b4f66';
+    ctx.font = '700 20px Arial';
+    ctx.fillText(calc.name, rx, ry + 28);
+    ctx.font = '600 14px Arial';
+    ctx.fillStyle = '#153b4a';
+    ctx.fillText('Department: ' + calc.dept, rx, ry + 56);
+    ctx.fillText('Roll No: ' + calc.roll, rx, ry + 78);
+    ctx.fillText('Semester: ' + calc.sem, rx, ry + 100);
+    ctx.fillText('Contact: ' + (calc.contact || '-'), rx, ry + 122);
+    ctx.fillText('Address: ', rx, ry + 144);
+    // wrap address
+    ctx.font = '500 13px Arial';
+    wrapText(ctx, calc.address || '-', rx, ry + 164, rw - 40, 18);
+
+    // fees table
+    const tableY = ry + 240;
+    ctx.font = '600 14px Arial';
+    ctx.fillStyle = '#0b4f66';
+    ctx.fillText('Fee Breakdown', rx, tableY - 10);
+
+    let curY = tableY + 6;
+    ctx.font = '14px Arial';
+    calc.items.forEach(it=>{
+      ctx.fillStyle = '#234b5c';
+      ctx.fillText(it.label, rx, curY);
+      ctx.fillText(it.amount + ' PKR', rx + rw - 120, curY);
+      curY += 26;
+    });
+
+    ctx.font = 'bold 18px Arial';
+    ctx.fillStyle = '#0b4f66';
+    ctx.fillText('Total: ' + calc.total + ' PKR', rx, curY + 10);
+
+    // due date small note bottom
+    ctx.font = '13px Arial';
+    ctx.fillStyle = '#6b7a84';
+    ctx.fillText('Due Date: ' + (calc.dueDate || '-'), rx, ry + photoH - 10);
+
+    // QR placeholder: draw small box bottom right
+    const qrX = rx + rw - 120;
+    const qrY = ry + photoH - 70;
+    ctx.fillStyle = '#eaf8ff';
+    ctx.fillRect(qrX, qrY, 96, 96);
+    ctx.fillStyle = '#0b4f66';
+    ctx.font = 'bold 12px Arial';
+    ctx.fillText('SCAN TO PAY', qrX+10, qrY+54);
+  }
+
+} // end drawChallanToCanvas
+
+/* ---------- Generate button ---------- */
+btnGen.addEventListener('click', function(){
+  if(!lastCalc){ alert('Please calculate first'); return; }
+  // render to canvas
+  drawChallanToCanvas(lastCalc);
+  // show download button
+  btnDL.style.display = 'inline-block';
+  // open preview in new tab (optional) - we'll leave for download
+});
+
+/* ---------- Download ---------- */
+btnDL.addEventListener('click', function(){
+  // ensure canvas has latest
+  if(!lastCalc){ alert('Please calculate and generate'); return; }
+  drawChallanToCanvas(lastCalc);
+  const link = document.createElement('a');
+  link.download = (lastCalc.roll || 'challan') + '.png';
+  link.href = canvas.toDataURL('image/png');
+  link.click();
+});
+
+/* ---------- helper functions ---------- */
+
+function roundRect(ctx, x, y, width, height, radius, fill, stroke) {
+  if (typeof stroke === 'undefined') { stroke = true; }
+  if (typeof radius === 'undefined') { radius = 5; }
+  if (typeof radius === 'number') {
+    radius = {tl: radius, tr: radius, br: radius, bl: radius};
+  } else {
+    var defaultRadius = {tl: 0, tr: 0, br: 0, bl: 0};
+    for (var side in defaultRadius) {
+      radius[side] = radius[side] || defaultRadius[side];
+    }
+  }
+  ctx.beginPath();
+  ctx.moveTo(x + radius.tl, y);
+  ctx.lineTo(x + width - radius.tr, y);
+  ctx.quadraticCurveTo(x + width, y, x + width, y + radius.tr);
+  ctx.lineTo(x + width, y + height - radius.br);
+  ctx.quadraticCurveTo(x + width, y + height, x + width - radius.br, y + height);
+  ctx.lineTo(x + radius.bl, y + height);
+  ctx.quadraticCurveTo(x, y + height, x, y + height - radius.bl);
+  ctx.lineTo(x, y + radius.tl);
+  ctx.quadraticCurveTo(x, y, x + radius.tl, y);
+  ctx.closePath();
+  if (fill) { ctx.fill(); }
+  if (stroke) { ctx.strokeStyle = '#e2f4ff'; ctx.stroke(); }
+}
+
+function wrapText(ctx, text, x, y, maxWidth, lineHeight) {
+  if(!text) return;
+  var words = text.split(' ');
+  var line = '';
+  for(var n = 0; n < words.length; n++) {
+    var testLine = line + words[n] + ' ';
+    var metrics = ctx.measureText(testLine);
+    var testWidth = metrics.width;
+    if (testWidth > maxWidth && n > 0) {
+      ctx.fillText(line, x, y);
+      line = words[n] + ' ';
+      y += lineHeight;
+    }
+    else {
+      line = testLine;
+    }
+  }
+  ctx.fillText(line, x, y);
+}
+
+/* ---------- initial actions ---------- */
+
+let lastCalc = null;
+btnCalc.click(); // optional initial empty calc? we'll not do automatic
+
+/* Reuse compute & populate preview when calc performed earlier: */
+btnCalc.addEventListener('click', function(){
+  // Already implemented above — but ensure preview update and show Generate
+  // This handler is same; avoid double binding logic by leaving as is
+});
+
+/* ensure generate button appears after calculation */
+document.addEventListener('click', function(e){
+  // nothing
+});
+
+/* make sure lastCalc scope not shadowed */
+(function(){ /* keep closures intact */ })();
+
+</script>
+
+</body>
+</html>
